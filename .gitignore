@@ -1,0 +1,16 @@
+# 真实账本数据与隐私
+*.db
+*.db.bak-*
+hook-raw.jsonl
+logs/
+我的看板.png
+
+# 大体积二进制与工具
+apk/
+platform-tools/
+platform-tools.zip
+.tmptest/
+
+# Python 缓存
+__pycache__/
+*.pyc
