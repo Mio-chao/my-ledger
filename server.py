@@ -716,8 +716,6 @@ def make_handler(db_path):
                     amount = Decimal(str(transaction["amount"]))
                     if transaction["kind"] == "spend" and transaction["direction"] == "out":
                         spend += amount
-                    elif transaction["kind"] == "refund":
-                        spend -= amount
                     elif transaction["kind"] == "income" and transaction["direction"] == "in":
                         income += amount
                 self.send_json(200, {

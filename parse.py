@@ -21,7 +21,7 @@ OUT_WORDS = (
 BALANCE_RE = re.compile(r"余额(?!宝)")
 COMPLETED_TRANSACTION_RE = re.compile(
     r"支付(?!宝)|付款|实付|扣款|消费|支出|收到|到账|转入|退款|"
-    r"转账|转出|收款|入账|充值|提现|还款|缴费|存入|代发"
+    r"转账|转出|收款|入账|收入|充值|提现|还款|缴费|存入|代发"
 )
 AMOUNT_POSITIVE_RE = re.compile(r"实付|实际支付|订单金额|支付(?!宝)|付款")
 AMOUNT_NEGATIVE_RE = re.compile(r"券|红包|优惠|立减|额度")
@@ -76,7 +76,7 @@ def parse_direction(text, amount_start):
         return "in"
     if re.search(r"转入(?:余额宝|零钱通)", text):
         return "out"
-    if re.search(r"(?:向您转账|转账给您|[\u4e00-\u9fff]{2,4}向您转账)", text):
+    if re.search(r"(?:向[你您]转账|转账给[你您])", text):
         return "in"
 
     actions = [(word, "in") for word in IN_WORDS]
