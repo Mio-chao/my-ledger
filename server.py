@@ -7,7 +7,7 @@ import re
 import sqlite3
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 import classify as merchant_classifier
@@ -739,7 +739,7 @@ def main():
     args = parser.parse_args()
 
     initialize_database(args.db)
-    server = HTTPServer(("", args.port), make_handler(args.db))
+    server = ThreadingHTTPServer(("", args.port), make_handler(args.db))
     try:
         server.serve_forever()
     except KeyboardInterrupt:
