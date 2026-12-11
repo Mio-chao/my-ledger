@@ -153,6 +153,15 @@ def parse_kind(text, direction):
 
 
 def parse(text):
+    # 这些是“预告/提醒”，不是真实发生的交易，直接跳过
+    if re.search(r"将自动付款|确认收货后再扣款|0元下单", text):
+        return {
+            "amount": None,
+            "direction": "out",
+            "merchant": None,
+            "tail": None,
+            "kind": "spend",
+        }
     if not COMPLETED_TRANSACTION_RE.search(text):
         return {
             "amount": None,
@@ -163,6 +172,14 @@ def parse(text):
         }
 
     amount, amount_start = parse_amount(text)
+    if amount is not None and amount <= 0:
+        return {
+            "amount": None,
+            "direction": "out",
+            "merchant": None,
+            "tail": None,
+            "kind": "spend",
+        }
     direction = parse_direction(text, amount_start) if amount_start is not None else "out"
     kind = parse_kind(text, direction)
     return {
