@@ -23,6 +23,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from parse import parse, parse_platform  # noqa: E402
+import classify                   # noqa: E402
 import server                    # noqa: E402
 
 # (说明, 原文, 期望amount None表示应跳过, 期望direction, 期望kind)
@@ -134,6 +135,36 @@ def check_platform():
     return passed, failed
 
 
+CATEGORY_CASES = [
+    ("退款按性质归类，不受拼多多商户干扰", "拼多多", "refund", "退款"),
+    ("转账按性质归类", "支付宝", "transfer", "转账"),
+    ("建行入账→账户入账", "建设银行", "income", "账户入账"),
+    ("建行支出无商户→银行卡支出", "建设银行", "spend", "银行卡支出"),
+    ("支付宝支出无商户→支付宝支出", "支付宝", "spend", "支付宝支出"),
+    ("拼多多支出→网购", "拼多多", "spend", "网购"),
+    ("饿了么支出→餐饮", "饿了么", "spend", "餐饮"),
+    ("麦当劳支出→餐饮（真实商户优先）", "麦当劳", "spend", "餐饮"),
+    ("滴滴支出→交通", "滴滴", "spend", "交通"),
+]
+
+
+def check_category():
+    passed = failed = 0
+    print()
+    print("=" * 66)
+    print("D 组：分类细化（按交易性质 + 来源渠道）")
+    print("=" * 66)
+    for name, merchant, kind, want in CATEGORY_CASES:
+        got = classify.classify(merchant, kind)
+        if got == want:
+            print(f"  [PASS] {name} —— {got}")
+            passed += 1
+        else:
+            print(f"  [FAIL] {name} —— 期望 {want} 实得 {got}")
+            failed += 1
+    return passed, failed
+
+
 def check_summary():
     """总支出只累计真实支出，退款不能再把总额扣成负数。"""
     passed = failed = 0
@@ -191,7 +222,11 @@ def main():
     a_pass, a_fail = check_parse()
     b_pass, b_fail = check_summary()
     c_pass, c_fail = check_platform()
-    total_pass, total_fail = a_pass + b_pass + c_pass, a_fail + b_fail + c_fail
+    d_pass, d_fail = check_category()
+    total_pass, total_fail = (
+        a_pass + b_pass + c_pass + d_pass,
+        a_fail + b_fail + c_fail + d_fail,
+    )
     print()
     print("=" * 66)
     if total_fail == 0:

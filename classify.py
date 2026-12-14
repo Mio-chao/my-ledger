@@ -13,8 +13,9 @@ CATEGORY_KEYWORDS = (
         "滴滴", "出行", "地铁", "公交", "加油", "铁路", "航空", "打车", "高铁",
         "火车票", "出租车", "停车", "高速", "客运",
     )),
+    ("网购", ("拼多多", "京东", "淘宝", "天猫", "网购", "唯品会", "得物")),
     ("日用品", (
-        "超市", "便利店", "全家", "京东", "淘宝", "拼多多", "天猫", "盒马", "山姆",
+        "超市", "便利店", "全家", "盒马", "山姆",
         "沃尔玛", "家乐福", "商店", "杂货",
     )),
     ("居住", (
@@ -56,15 +57,32 @@ def normalize_merchant(merchant):
 
 
 def classify(merchant, kind="spend"):
+    # 退款和转账优先按交易性质归类，不受来源平台名干扰
     if kind == "transfer":
         return "转账"
-    if kind == "income":
-        return "收入"
+    if kind == "refund":
+        return "退款"
 
     name = normalize_merchant(merchant)
+
+    if kind == "income":
+        # 真实收入按来源细分；识别不出具体用途时才退回笼统的"收入"
+        if "银行" in name:
+            return "账户入账"
+        for category, keywords in CATEGORY_KEYWORDS:
+            if any(keyword.casefold() in name for keyword in keywords):
+                return category
+        return "收入"
+
+    # 支出：先按商户关键词分具体用途
     for category, keywords in CATEGORY_KEYWORDS:
         if any(keyword.casefold() in name for keyword in keywords):
             return category
+    # 没有商户关键词时，按资金渠道归类，避免全落到"其他"
+    if "银行" in name:
+        return "银行卡支出"
+    if "支付宝" in name:
+        return "支付宝支出"
     return "其他"
 
 
