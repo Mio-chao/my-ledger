@@ -165,6 +165,39 @@ def check_category():
     return passed, failed
 
 
+APP_CASES = [
+    ("建行通知→app=建设银行",
+     "com.chinamworld.main\n您尾号1040的储蓄账户支出人民币1.00元。\n动账提醒\nUID：10310\n2026-11-15 14:50:00",
+     "建设银行"),
+    ("支付宝通知→app=支付宝",
+     "com.eg.android.AlipayGphone\n本日自动攒计划执行成功，转入1.00元\n资金变动\nUID：10261\n2026-12-12 09:17:29",
+     "支付宝"),
+    ("饿了么通知→app=饿了么",
+     "me.ele\n12元红包已经到账\n惊喜\nUID：10273\n2026-12-07 11:35:15",
+     "饿了么"),
+    ("未知来源→app=None",
+     "some.unknown.app\n你有一笔5.00元的支出\nUID：1\n2026-12-14 10:00:00",
+     None),
+]
+
+
+def check_app():
+    passed = failed = 0
+    print()
+    print("=" * 66)
+    print("E 组：来源渠道 app 字段（来源列细分）")
+    print("=" * 66)
+    for name, text, want in APP_CASES:
+        got = parse(text).get("app")
+        if got == want:
+            print(f"  [PASS] {name} —— app={got}")
+            passed += 1
+        else:
+            print(f"  [FAIL] {name} —— 期望 {want} 实得 {got}")
+            failed += 1
+    return passed, failed
+
+
 def check_summary():
     """总支出只累计真实支出，退款不能再把总额扣成负数。"""
     passed = failed = 0
@@ -223,9 +256,10 @@ def main():
     b_pass, b_fail = check_summary()
     c_pass, c_fail = check_platform()
     d_pass, d_fail = check_category()
+    e_pass, e_fail = check_app()
     total_pass, total_fail = (
-        a_pass + b_pass + c_pass + d_pass,
-        a_fail + b_fail + c_fail + d_fail,
+        a_pass + b_pass + c_pass + d_pass + e_pass,
+        a_fail + b_fail + c_fail + d_fail + e_fail,
     )
     print()
     print("=" * 66)

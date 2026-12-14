@@ -190,6 +190,7 @@ def parse(text):
             "merchant": None,
             "tail": None,
             "kind": "spend",
+            "app": None,
         }
     if not COMPLETED_TRANSACTION_RE.search(text):
         return {
@@ -198,6 +199,7 @@ def parse(text):
             "merchant": None,
             "tail": None,
             "kind": "spend",
+            "app": None,
         }
 
     amount, amount_start = parse_amount(text)
@@ -208,6 +210,7 @@ def parse(text):
             "merchant": None,
             "tail": None,
             "kind": "spend",
+            "app": None,
         }
     direction = parse_direction(text, amount_start) if amount_start is not None else "out"
     kind = parse_kind(text, direction)
@@ -218,6 +221,7 @@ def parse(text):
         "merchant": merchant,
         "tail": parse_tail(text),
         "kind": kind,
+        "app": parse_platform(text),
     }
 
 

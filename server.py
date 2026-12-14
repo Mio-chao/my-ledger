@@ -304,7 +304,8 @@ function renderTransactions(items) {
     category.className = 'category';
     category.textContent = item.category || '其他';
     categoryCell.append(category);
-    row.append(makeCell('sources', Array.isArray(item.sources) && item.sources.length ? item.sources.join('、') : '—'));
+    const sourceText = item.app ? item.app + '通知' : (Array.isArray(item.sources) && item.sources.length ? item.sources.join('、') : '—');
+    row.append(makeCell('sources', sourceText));
     const amountCell = makeCell(`amount ${direction}`, `${direction === 'out' ? '−' : direction === 'in' ? '+' : ''}￥${money(item.amount)}`);
     row.append(amountCell);
     body.append(row);
@@ -507,6 +508,7 @@ def merge_events(events):
                 "merchant": current.get("merchant"),
                 "tail": current.get("tail"),
                 "kind": current.get("kind"),
+                "app": current.get("app"),
                 "sources": [current["source"]],
                 "ts": current["ts"],
                 "datetime": current["datetime"],
@@ -523,6 +525,8 @@ def merge_events(events):
         group["members"].append(current)
         if group["merchant"] is None and current.get("merchant") is not None:
             group["merchant"] = current["merchant"]
+        if group.get("app") is None and current.get("app") is not None:
+            group["app"] = current["app"]
         if group["tail"] is None and current.get("tail") is not None:
             group["tail"] = current["tail"]
         if current["source"] not in group["sources"]:
@@ -565,6 +569,7 @@ def merge_events(events):
             "tail": group["tail"],
             "kind": group["kind"],
             "category": merchant_classifier.classify(group["merchant"], group["kind"]),
+            "app": group.get("app"),
             "sources": group["sources"],
             "ts": group["ts"],
         }
