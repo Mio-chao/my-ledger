@@ -22,7 +22,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from parse import parse          # noqa: E402
+from parse import parse, parse_platform  # noqa: E402
 import server                    # noqa: E402
 
 # (说明, 原文, 期望amount None表示应跳过, 期望direction, 期望kind)
@@ -98,6 +98,42 @@ def check_parse():
     return passed, failed
 
 
+PLATFORM_CASES = [
+    ("建行动账→建设银行",
+     "com.chinamworld.main\n您尾号1040的储蓄账户11月15日14时50分支出人民币0.01元。点击查看>>\n动账提醒\nUID：10310\n2026-11-15 14:50:00",
+     "建设银行"),
+    ("支付宝小荷包→支付宝",
+     "com.eg.android.AlipayGphone\n本日自动攒计划执行成功，转入1.00元，点击查看余额>\n小荷包资金变动\nUID：10261\n2026-12-12 09:17:29",
+     "支付宝"),
+    ("饿了么红包→饿了么",
+     "me.ele\n12元红包已经到账，快来打开看看吧\n亲~ 有一份惊喜在等待您\nUID：10273\n2026-12-07 11:35:15",
+     "饿了么"),
+    ("拼多多退款→拼多多",
+     "com.xunmeng.pinduoduo\n因您是优质用户，本次售后拼多多已为您处理退款成功20.90元。钱款已退回至您的微信账户中。\n退款成功通知\nUID：10271\n2026-12-14 08:01:02",
+     "拼多多"),
+    ("未知来源→None不硬填",
+     "some.unknown.app\n你有一笔5.00元的支出\nUID：1\n2026-12-14 10:00:00",
+     None),
+]
+
+
+def check_platform():
+    passed = failed = 0
+    print()
+    print("=" * 66)
+    print("C 组：来源平台兜底（商户列具体化）")
+    print("=" * 66)
+    for name, text, want in PLATFORM_CASES:
+        got = parse(text).get("merchant")
+        if got == want:
+            print(f"  [PASS] {name} —— merchant={got}")
+            passed += 1
+        else:
+            print(f"  [FAIL] {name} —— 期望 {want} 实得 {got}")
+            failed += 1
+    return passed, failed
+
+
 def check_summary():
     """总支出只累计真实支出，退款不能再把总额扣成负数。"""
     passed = failed = 0
@@ -154,7 +190,8 @@ def main():
     print("  回归测试：守住修过的 bug，防止改代码时又弄丢")
     a_pass, a_fail = check_parse()
     b_pass, b_fail = check_summary()
-    total_pass, total_fail = a_pass + b_pass, a_fail + b_fail
+    c_pass, c_fail = check_platform()
+    total_pass, total_fail = a_pass + b_pass + c_pass, a_fail + b_fail + c_fail
     print()
     print("=" * 66)
     if total_fail == 0:

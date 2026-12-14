@@ -46,6 +46,28 @@ PERSON_TRANSFER_PATTERNS = (
 )
 NON_PERSON_NAMES = re.compile(r"银行|账户|银行卡|信用卡|余额|零钱|个人|商户|公司|平台")
 
+# 通知第一行是 App 包名。原文里大多没有真实商家名，用来源平台作为商户列的兜底。
+APP_PLATFORM = {
+    "com.chinamworld.main": "建设银行",
+    "com.eg.android.AlipayGphone": "支付宝",
+    "com.tencent.mm": "微信",
+    "me.ele": "饿了么",
+    "com.xunmeng.pinduoduo": "拼多多",
+    "com.jingdong.app.mall": "京东",
+    "com.ss.android.ugc.aweme": "抖音",
+    "com.ss.android.ugc.aweme.lite": "抖音",
+    "com.ss.android.ugc.livelite": "抖音",
+    "com.greenpoint.android.mc10086.activity": "中国移动",
+    "com.android.mms": "短信",
+    "co.runner.app": "悦跑圈",
+}
+
+
+def parse_platform(text):
+    """从通知首行的 App 包名识别来源平台；识别不了返回 None。"""
+    first = text.split("\n", 1)[0].strip()
+    return APP_PLATFORM.get(first)
+
 
 def is_balance_amount(text, start, end):
     balance = None
@@ -189,10 +211,11 @@ def parse(text):
         }
     direction = parse_direction(text, amount_start) if amount_start is not None else "out"
     kind = parse_kind(text, direction)
+    merchant = parse_merchant(text) or parse_platform(text)
     return {
         "amount": amount,
         "direction": "in" if kind == "refund" else direction,
-        "merchant": parse_merchant(text),
+        "merchant": merchant,
         "tail": parse_tail(text),
         "kind": kind,
     }
